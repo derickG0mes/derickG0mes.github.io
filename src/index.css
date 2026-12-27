@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* Tokens do tema. Os valores vêm das variáveis abaixo para o tema claro poder trocá-los. */
+@theme inline {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-cream: var(--cream);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: #e54024;
+  --color-sage: #bec8bc;
+  --color-olive: #1c1d19;
+  --color-paper: #efeeea;
+  --color-ink: #141412;
+}
+
+/* Animações leves: só opacidade e transform. */
+@theme {
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 0.8s var(--ease-soft) both;
+  --animate-pop: pop 0.35s var(--ease-soft);
+  --animate-spin-in: spin-in 0.5s var(--ease-soft);
+  /* Cursor da digitação do nome: pisca 3 vezes e termina apagado. */
+  --animate-caret: caret 1s step-end 3 forwards;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes spin-in {
+    from {
+      transform: rotate(-90deg) scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes caret {
+    0% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  --page: #141412;
+  --surface: #201f1d;
+  --cream: #efeeea;
+  --muted: #9a9995;
+  --line: #383835;
+  color-scheme: dark;
+}
+
+:root.light {
+  --page: #efeeea;
+  --surface: #e4e3de;
+  --cream: #141412;
+  --muted: #5f5e59;
+  --line: #cfcec9;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--page);
+    color: var(--cream);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* O Tailwind v4 deixa botões com o cursor padrão; aqui todos voltam a mostrar a "mãozinha". */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Revelação ao rolar a página (ativada pelo hook useReveal).
+   Fica na camada "components" para utilitários (ex.: opacity-25 do destaque das Skills) poderem sobrescrever. */
+@layer components {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s var(--ease-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal][data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
